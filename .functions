@@ -88,7 +88,7 @@ alias zl="zoxide query --list"
 cd_with_fzf() {
   cd "$(fd -t d | fzf --preview="tree -L 1 {}" --bind="space:toggle-preview" --preview-window=:hidden)" && clear
 }
-alias cf="cd_with_fzf"
+alias cdf="cd_with_fzf"
 
 # Git Worktree
 alias gw='git worktree'
