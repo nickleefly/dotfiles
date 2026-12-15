@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 # vim: set filetype=ruby:
 # b - browse Chrome bookmarks with fzf
@@ -17,7 +16,8 @@ exit $?
 # encoding: utf-8
 
 require 'json'
-FILE = '~/Library/Application Support/Google/Chrome/Profile 1/Bookmarks'
+PROFILE_DIR = File.expand_path('~/Library/Application Support/Google/Chrome/Default')
+BOOKMARK_FILES = %w(Bookmarks AccountBookmarks).freeze
 CJK  = /\p{Han}|\p{Katakana}|\p{Hiragana}|\p{Hangul}/
 
 def build parent, json
@@ -43,12 +43,19 @@ def trim str, width
 end
 
 width = `tput cols`.strip.to_i / 2
-json  = JSON.load File.read File.expand_path FILE
-items = json['roots']
-        .values_at(*%w(bookmark_bar synced other))
-        .compact
-        .map { |e| build nil, e }
-        .flatten
+items = BOOKMARK_FILES.flat_map do |filename|
+  begin
+    json = JSON.parse(File.read(File.join(PROFILE_DIR, filename)))
+  rescue Errno::ENOENT
+    next []
+  end
+
+  json['roots']
+    .values_at(*%w(bookmark_bar synced other))
+    .compact
+    .map { |root| build nil, root }
+    .flatten
+end
 
 items.each do |item|
   name = trim item[:name], width
