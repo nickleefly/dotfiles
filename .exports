@@ -22,3 +22,6 @@ export COPYFILE_DISABLE=true
 export NODE_REPL_HISTORY_FILE=~/.node-history
 export histchars="!:#"
 export GPG_TTY=$(tty)
+
+# Shared terraform provider cache - avoids re-downloading providers per directory
+export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
